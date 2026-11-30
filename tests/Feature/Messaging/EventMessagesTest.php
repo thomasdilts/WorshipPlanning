@@ -161,16 +161,17 @@ class EventMessagesTest extends TestCase
         $this->assertFalse($message->recipients->contains('id', $this->outsider->id));
     }
 
-    public function test_manage_page_lists_messages_for_the_event(): void
+    public function test_manage_page_lists_messages_for_the_event_with_the_template_used(): void
     {
-        app(EventMessageService::class)->create(
+        $message = app(EventMessageService::class)->create(
             event: $this->event,
             author: $this->admin,
             body: 'Hello team',
             subject: 'Note',
             recipientUserIds: [$this->assignee->id],
+            templateId: $this->messageTemplate(['name' => 'Påminnelse'])->id,
             sendNow: false,
-        );
+        )->sole();
 
         $this->actingAs($this->admin);
 
@@ -178,7 +179,9 @@ class EventMessagesTest extends TestCase
             'record' => $this->event->getRouteKey(),
         ])
             ->assertSuccessful()
-            ->assertCanSeeTableRecords(EventMessage::query()->where('event_id', $this->event->id)->get());
+            ->assertCanSeeTableRecords(EventMessage::query()->where('event_id', $this->event->id)->get())
+            ->assertTableColumnStateSet('template.name', 'Påminnelse', $message)
+            ->assertTableColumnDoesNotExist('status');
     }
 
     public function test_manage_page_shows_each_channel_a_message_was_sent_via_once(): void

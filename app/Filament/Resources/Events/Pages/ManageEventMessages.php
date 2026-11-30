@@ -77,7 +77,7 @@ class ManageEventMessages extends ManageRelatedRecords
     public function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['recipients', 'createdBy', 'outboundMessages', 'task.template']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['recipients', 'createdBy', 'outboundMessages', 'task.template', 'template']))
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('recipients')
@@ -100,15 +100,9 @@ class ManageEventMessages extends ManageRelatedRecords
                         'compact' => $record->event_task_id !== null,
                     ])->render())
                     ->html(),
-                TextColumn::make('status')
-                    ->label(__('Delivery'))
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        EventMessage::STATUS_SENT => 'success',
-                        EventMessage::STATUS_PARTIAL => 'warning',
-                        EventMessage::STATUS_FAILED => 'danger',
-                        default => 'gray',
-                    }),
+                TextColumn::make('template.name')
+                    ->label(__('Message template'))
+                    ->placeholder('—'),
                 TextColumn::make('outboundMessages.channel')
                     ->label(__('Sent via'))
                     ->badge()
