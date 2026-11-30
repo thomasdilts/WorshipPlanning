@@ -175,6 +175,42 @@ class EventPdfExportTest extends TestCase
         $this->assertStringNotContainsString('Desc: ', $html);
     }
 
+    public function test_print_shows_every_chosen_person_and_team_even_when_the_field_or_module_is_off(): void
+    {
+        $church = Church::factory()->create();
+        app(CurrentChurch::class)->set($church);
+        $event = Event::factory()->create(['church_id' => $church->id]);
+        $unused = TaskTemplate::factory()->create([
+            'church_id' => $church->id, 'name' => 'Reading', 'use_globally' => true,
+            'person_usage' => FieldUsage::NotUsed, 'team_usage' => FieldUsage::NotUsed,
+        ]);
+        $extra = TaskTemplate::factory()->create(['church_id' => $church->id, 'name' => 'Extra innehåll', 'use_globally' => true]);
+        $reader = User::factory()->create(['church_id' => $church->id, 'display_name' => 'Robin Reader']);
+        $helper = User::factory()->create(['church_id' => $church->id, 'display_name' => 'Hollis Helper']);
+        $team = Team::factory()->create(['church_id' => $church->id, 'name' => 'Ushers']);
+        EventTask::factory()->create([
+            'event_id' => $event->id, 'task_template_id' => $unused->id, 'name' => 'Reading',
+            'assigned_user_id' => $reader->id, 'assigned_team_id' => $team->id,
+        ]);
+        EventTask::factory()->create([
+            'event_id' => $event->id, 'task_template_id' => $unused->id, 'name' => 'Guest reading',
+            'guest_person' => true, 'person_text' => 'Visiting Pastor', 'guest_team' => true, 'team_text' => 'Visiting Choir',
+        ]);
+        EventTask::factory()->create([
+            'event_id' => $event->id, 'task_template_id' => $extra->id, 'name' => 'Extra innehåll',
+            'description' => null, 'assigned_user_id' => $helper->id,
+        ]);
+        $event->load(['church', 'tasks.template', 'tasks.assignedUser', 'tasks.assignedTeam', 'tasks.sharedFiles', 'tasks.pictures', 'tasks.catalogSong']);
+
+        $html = View::make('pdf.event', ['event' => $event, 'summary' => app(EventTaskRowSummary::class)])->render();
+
+        $this->assertStringContainsString('Robin Reader', $html);
+        $this->assertStringContainsString('Team: Ushers', $html);
+        $this->assertStringContainsString('Visiting Pastor', $html);
+        $this->assertStringContainsString('Team: Visiting Choir', $html);
+        $this->assertStringContainsString('Hollis Helper', $html);
+    }
+
     public function test_service_order_prints_on_one_landscape_page_with_responsibilities_at_the_side(): void
     {
         $church = Church::factory()->create();

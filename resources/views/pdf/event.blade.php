@@ -3,7 +3,7 @@
         $names = [mb_strtolower(trim($task->displayName())), mb_strtolower(trim($task->template?->name ?? ''))];
 
         return count(array_intersect($names, ['frånvaro', 'franvaro', 'absence'])) > 0
-            || (in_array('extra innehåll', $names, true) && blank($task->description));
+            || (in_array('extra innehåll', $names, true) && blank($task->description) && blank($task->assigned_user_id) && blank($task->assigned_team_id) && $task->typedPersonName() === null && $task->typedTeamName() === null);
     });
     $timedTasks = $printableTasks->filter(fn ($task) => ! $task->isGlobal() && (filled($task->starts_at) || filled($task->ends_at) || $task->duration > 0))->sortBy([['before_start', 'desc'], ['sort_order', 'asc'], ['id', 'asc']])->values();
     $startTime = \App\Support\DateTimeFormats::formatTime($event->starts_at->timezone(config('app.timezone')), $event->church);

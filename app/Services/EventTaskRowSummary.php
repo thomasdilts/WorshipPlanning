@@ -59,6 +59,9 @@ class EventTaskRowSummary
     }
 
     /**
+     * In print, a chosen person or team always shows, even when the template or the Teams
+     * module no longer uses that field.
+     *
      * @return list<string|HtmlString>
      */
     public function filledBits(EventTask $task, Event $event, bool $withAvatarHtml = false, bool $forPrint = false, bool $withDescription = true): array
@@ -80,31 +83,26 @@ class EventTaskRowSummary
             $bits[] = __('Song: ').$this->songLabel($task);
         }
 
-        if ($task->assignedUser !== null && ($template?->usage('person')->isUsed() ?? true)) {
+        $showPerson = $forPrint || ($template?->usage('person')->isUsed() ?? true);
+        $showTeam = $forPrint || ($this->moduleEnabled($event, 'teams') && ($template?->usage('team')->isUsed() ?? true));
+
+        if ($task->assignedUser !== null && $showPerson) {
             $bits[] = $withAvatarHtml
                 ? new HtmlString(UserAvatar::html($task->assignedUser)->toHtml().$this->statusHtml($task))
                 : $task->assignedUser->displayName();
         }
 
-        if ($task->typedPersonName() !== null && ($template?->usage('person')->isUsed() ?? true)) {
+        if ($task->typedPersonName() !== null && $showPerson) {
             $bits[] = $task->typedPersonName();
         }
 
-        if (
-            $this->moduleEnabled($event, 'teams')
-            && $task->assignedTeam !== null
-            && ($template?->usage('team')->isUsed() ?? true)
-        ) {
+        if ($task->assignedTeam !== null && $showTeam) {
             $bits[] = $withAvatarHtml && $task->assignedUser === null
                 ? new HtmlString(e(__('Team: ').$task->assignedTeam->name).$this->statusHtml($task))
                 : __('Team: ').$task->assignedTeam->name;
         }
 
-        if (
-            $this->moduleEnabled($event, 'teams')
-            && $task->typedTeamName() !== null
-            && ($template?->usage('team')->isUsed() ?? true)
-        ) {
+        if ($task->typedTeamName() !== null && $showTeam) {
             $bits[] = __('Team: ').$task->typedTeamName();
         }
 
