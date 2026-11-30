@@ -118,7 +118,7 @@ class InvitationPreviewTest extends TestCase
         $this->assertDatabaseCount('outbound_messages', 0);
     }
 
-    public function test_sending_marks_assignees_invited_and_records_delivery(): void
+    public function test_sending_an_invitation_with_response_links_marks_assignees_invited_but_a_reminder_does_not(): void
     {
         $church = Church::factory()->create();
         $this->seed(RolesAndPermissionsSeeder::class);
@@ -154,10 +154,24 @@ class InvitationPreviewTest extends TestCase
             'assigned_user_id' => $assignee->id,
         ]);
 
+        $reminder = app(EventMessageService::class)->create(
+            event: $event,
+            author: $admin,
+            body: 'Just a reminder',
+            subject: 'Reminder',
+            recipientUserIds: [$assignee->id],
+            sendNow: true,
+        )->sole();
+
+        $this->assertSame('sent', $reminder->fresh()->status);
+        $this->assertSame(AssignmentState::Draft, app(AssignmentStateResolver::class)->for($task->fresh()));
+        $this->assertSame(0, $task->responses()->count());
+        $this->assertStringNotContainsString('Respond to this invitation', OutboundMessage::query()->sole()->body);
+
         $message = app(EventMessageService::class)->create(
             event: $event,
             author: $admin,
-            body: 'Please join us',
+            body: 'Please join us {{accept_link}}',
             subject: 'Invitation',
             recipientUserIds: [$assignee->id],
             sendNow: true,

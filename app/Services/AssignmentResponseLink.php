@@ -103,21 +103,6 @@ class AssignmentResponseLink
         ];
     }
 
-    public function footerText(EventTask $task, User $user): string
-    {
-        return "\n\n".__('Respond to this invitation:').' '.$this->respondUrl($task, $user);
-    }
-
-    public function footerHtml(EventTask $task, User $user): string
-    {
-        $url = e($this->respondUrl($task, $user));
-
-        return '<p style="margin-top:1.5rem;font-size:14px;line-height:1.4">'
-            .e(__('Respond to this invitation:'))
-            .' <a href="'.$url.'">'.e(__('Open response page')).'</a>'
-            .'</p>';
-    }
-
     protected function buttonHtml(string $url, string $label, string $background, string $color): string
     {
         return '<a href="'.e($url).'" style="display:inline-block;margin:4px 8px 4px 0;padding:10px 18px;'

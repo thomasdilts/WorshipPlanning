@@ -102,6 +102,7 @@ class EventMessageService
 
         $successes = 0;
         $failures = 0;
+        $asksForResponse = $this->asksForResponse($message);
 
         foreach ($message->recipients as $recipient) {
             $prior = $recipient->pivot->delivery_status ?? 'pending';
@@ -135,7 +136,7 @@ class EventMessageService
                     continue;
                 }
 
-                if ($task !== null) {
+                if ($task !== null && $asksForResponse) {
                     $this->markInvited($task, $recipient);
                 }
             }
@@ -191,14 +192,6 @@ class EventMessageService
         $text = filled($message->text_body)
             ? $this->placeholders->render($message->text_body, $textValues, escapeHtml: false)
             : $this->htmlToText($this->placeholders->render((string) $message->body, $textValues, escapeHtml: false));
-
-        $hasOwnLinks = MessagePlaceholders::usesResponseLinks($message->body)
-            || MessagePlaceholders::usesResponseLinks($message->text_body);
-
-        if ($task !== null && ! $hasOwnLinks) {
-            $html .= $this->responseLinks->footerHtml($task, $recipient);
-            $text .= $this->responseLinks->footerText($task, $recipient);
-        }
 
         $subject = $message->subject ?: ($message->event?->name ?? 'Message');
 
@@ -302,6 +295,15 @@ class EventMessageService
     public function tasksForRecipient(?Event $event, User $user): Collection
     {
         return $event?->tasksFor($user) ?? collect();
+    }
+
+    /**
+     * Only a message with accept / decline links is an invitation; a reminder or note asks for no answer.
+     */
+    protected function asksForResponse(EventMessage $message): bool
+    {
+        return MessagePlaceholders::usesResponseLinks($message->body)
+            || MessagePlaceholders::usesResponseLinks($message->text_body);
     }
 
     protected function markInvited(EventTask $task, User $recipient): void

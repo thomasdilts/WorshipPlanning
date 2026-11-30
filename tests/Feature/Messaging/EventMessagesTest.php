@@ -372,7 +372,7 @@ class EventMessagesTest extends TestCase
         $this->assertStringNotContainsString('<b>Smith</b>', $outbound->body);
     }
 
-    public function test_sms_recipients_get_the_text_version_with_placeholders_and_reply_link(): void
+    public function test_sms_recipients_get_the_text_version_with_placeholders_and_no_added_reply_link(): void
     {
         Http::fake(['api.ip1sms.com/*' => Http::response(['id' => 'batch-1'], 200)]);
 
@@ -399,7 +399,7 @@ class EventMessagesTest extends TestCase
             textBody: 'Hi {{first_name}}, text version.',
         );
 
-        Http::assertSent(fn ($request): bool => str_starts_with($request['body'], "Hi Ann, text version.\n\nRespond to this invitation: http"));
+        Http::assertSent(fn ($request): bool => $request['body'] === 'Hi Ann, text version.');
     }
 
     public function test_text_only_message_is_escaped_for_email_recipients(): void
