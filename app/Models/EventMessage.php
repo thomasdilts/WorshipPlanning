@@ -25,6 +25,7 @@ class EventMessage extends Model
         'event_id',
         'event_task_id',
         'created_by_user_id',
+        'sent_automatically',
         'message_template_id',
         'subject',
         'body',
@@ -38,6 +39,7 @@ class EventMessage extends Model
     {
         return [
             'sent_at' => 'datetime',
+            'sent_automatically' => 'boolean',
         ];
     }
 

@@ -212,6 +212,29 @@ class EventMessagesTest extends TestCase
             ->assertTableColumnStateSet('outboundMessages.channel', ['sms', 'whatsapp'], $message);
     }
 
+    public function test_by_column_shows_sent_automatically_instead_of_the_person_who_set_up_the_automatic_message(): void
+    {
+        $this->admin->update(['display_name' => 'Setup Admin']);
+        $create = fn (bool $automatic) => app(EventMessageService::class)->create(
+            event: $this->event,
+            author: $this->admin,
+            body: 'Hello team',
+            subject: 'Note',
+            recipientUserIds: [$this->assignee->id],
+            sentAutomatically: $automatic,
+        )->sole();
+        $automatic = $create(true);
+        $manual = $create(false);
+
+        $this->actingAs($this->admin);
+
+        Livewire::test(ManageEventMessages::class, [
+            'record' => $this->event->getRouteKey(),
+        ])
+            ->assertTableColumnFormattedStateSet('createdBy.display_name', 'Sent automatically', $automatic)
+            ->assertTableColumnFormattedStateNotSet('createdBy.display_name', 'Sent automatically', $manual);
+    }
+
     public function test_preview_shows_delivery_errors_for_failed_recipients(): void
     {
         $message = app(EventMessageService::class)->create(

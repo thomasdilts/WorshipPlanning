@@ -119,9 +119,12 @@ class ManageEventMessages extends ManageRelatedRecords
                     ->disabledClick()
                     ->label(__('By'))
                     ->html()
-                    ->formatStateUsing(fn ($state, EventMessage $record) => $record->createdBy
-                        ? UserAvatar::html($record->createdBy)
-                        : '—')
+                    ->getStateUsing(fn (EventMessage $record): ?string => $record->sent_automatically ? __('Sent automatically') : $record->createdBy?->display_name)
+                    ->formatStateUsing(fn ($state, EventMessage $record) => match (true) {
+                        $record->sent_automatically => e(__('Sent automatically')),
+                        $record->createdBy !== null => UserAvatar::html($record->createdBy),
+                        default => '—',
+                    })
                     ->placeholder('—'),
                 TextColumn::make('sent_at')
                     ->label(__('Sent'))

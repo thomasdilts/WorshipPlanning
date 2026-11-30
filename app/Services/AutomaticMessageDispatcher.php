@@ -134,6 +134,7 @@ class AutomaticMessageDispatcher
                 textBody: $template->text_body,
                 recipientTaskIds: $taskIds,
                 customMessage: $automaticMessage->custom_message,
+                sentAutomatically: true,
             ));
         } catch (Throwable $exception) {
             report($exception);

@@ -53,6 +53,7 @@ class EventMessageService
         ?string $textBody = null,
         array $recipientTaskIds = [],
         ?string $customMessage = null,
+        bool $sentAutomatically = false,
     ): Collection {
         $pairs = $this->preview->recipientPairs($event, $recipientTaskIds, $recipientUserIds, $recipientTeamIds);
 
@@ -64,12 +65,13 @@ class EventMessageService
             throw new \InvalidArgumentException('Write an HTML or a text message.');
         }
 
-        $messages = DB::transaction(fn (): Collection => collect($pairs)->map(function (array $pair) use ($event, $author, $body, $textBody, $subject, $templateId, $customMessage): EventMessage {
+        $messages = DB::transaction(fn (): Collection => collect($pairs)->map(function (array $pair) use ($event, $author, $body, $textBody, $subject, $templateId, $customMessage, $sentAutomatically): EventMessage {
             $message = EventMessage::query()->create([
                 'church_id' => $event->church_id,
                 'event_id' => $event->id,
                 'event_task_id' => $pair['task']?->id,
                 'created_by_user_id' => $author?->id,
+                'sent_automatically' => $sentAutomatically,
                 'message_template_id' => $templateId,
                 'subject' => $subject,
                 'body' => $body,

@@ -730,6 +730,7 @@
     "Zamar Bible API": "Zamar Bible API",
     "Zamar bible code such as kjv or svd.": "Zamar-bibelkod som kjv eller svd.",
     "Sent via": "Skickat via",
+    "Sent automatically": "Skickat automatiskt",
     "Resend": "Skicka igen",
     "Resend message?": "Skicka meddelandet igen?",
     "This delivers the message again to every recipient, including those who already received it.": "Meddelandet skickas igen till alla mottagare, även de som redan har fått det.",

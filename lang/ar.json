@@ -730,6 +730,7 @@
     "Zamar Bible API": "واجهة Zamar للكتاب المقدس",
     "Zamar bible code such as kjv or svd.": "رمز Zamar للكتاب مثل kjv أو svd.",
     "Sent via": "أُرسلت عبر",
+    "Sent automatically": "أُرسلت تلقائيًا",
     "Resend": "إعادة الإرسال",
     "Resend message?": "إعادة إرسال الرسالة؟",
     "This delivers the message again to every recipient, including those who already received it.": "سيتم إرسال الرسالة مرة أخرى إلى جميع المستلمين، بمن فيهم من استلموها بالفعل.",

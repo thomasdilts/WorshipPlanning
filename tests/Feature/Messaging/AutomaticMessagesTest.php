@@ -69,6 +69,7 @@ class AutomaticMessagesTest extends TestCase
         $this->assertEqualsCanonicalizing([$this->person->id, $this->leader->id], $messages->flatMap->recipients->pluck('id')->all());
         $this->assertSame([EventMessage::STATUS_SENT], $messages->pluck('status')->unique()->values()->all());
         $this->assertSame([$this->admin->id], $messages->pluck('created_by_user_id')->unique()->values()->all());
+        $this->assertSame([true], $messages->pluck('sent_automatically')->unique()->values()->all());
         $this->assertSame($automaticMessage->template->id, $messages->first()->message_template_id);
         $this->assertSame(1, $automaticMessage->sentForEvents()->count());
     }
